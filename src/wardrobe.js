@@ -15,6 +15,10 @@ const cuts = {
   "InnerTop-PlateCarrier": "Both",
   "InnerTop-LoadedCarrier": "Both",
   "InnerTop-Initial_010": "Both",
+  "InnerTop-Sport": "Both",
+  "InnerTop-Balconette": "Both",
+  "InnerTop-Bikini": "Both",
+  "InnerTop-CrossTape": "Both",
 };
 export function fitFor(row) {
   return cuts[row.id] ?? (row.slot === "InnerTop" ? "Female" : "Both");

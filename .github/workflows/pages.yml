@@ -28,14 +28,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-        env:
-          MAZAT_PAGES_SHA: ${{ github.sha }}
-      - run: python3 tools/package_studio.py
-      - name: Generate redirects for the previous GitHub Pages address
-        run: node site/redirects.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site/generated/redirects
+          path: site/dist
       - name: Release the matching desktop editor
         if: github.repository == 'maravillalabs/mazat' && github.ref == 'refs/heads/main'
         working-directory: site/generated
@@ -63,7 +58,7 @@ jobs:
           fi
   publish:
     needs: build
-    if: github.repository == 'maravillalabs/mazat' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read

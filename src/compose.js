@@ -597,7 +597,18 @@ export async function compose(p, lib, load, beforeSculpt, beforeDetailed) {
             (m, index) =>
               m.extras?.mazatFabric?.key === harnessKey && !!p.textures[index],
           ));
-      const detail = p.build !== "Chibi" && !!p.nipples;
+      const detail =
+        p.build !== "Chibi" &&
+        (p.nipples || p.bodyBlush || p.bodyFreckles || p.tanlines)
+          ? {
+              nipples: !!p.nipples,
+              size: p.nippleSize ?? 135,
+              color: p.nippleColor || "",
+              blush: p.bodyBlush || 0,
+              freckles: p.bodyFreckles || 0,
+              tanlines: p.tanlines || "",
+            }
+          : false;
       const key = JSON.stringify([
         suit,
         !!p.preserveFullBody,

@@ -595,8 +595,13 @@
     "InnerBottom": [
       "InnerBottom-001",
       "InnerBottom-6033165bcaaed190",
+      "InnerBottom-Bikini",
       "InnerBottom-Default",
+      "InnerBottom-HighCut",
       "InnerBottom-Initial_001",
+      "InnerBottom-Sport",
+      "InnerBottom-String",
+      "InnerBottom-Tattoo",
       "InnerBottom-c68071e856b5a4b9"
     ],
     "InnerTop": [
@@ -611,13 +616,19 @@
       "InnerTop-445a34469835cdd6",
       "InnerTop-580d85ee055628fe",
       "InnerTop-597cc342a0097c15",
+      "InnerTop-Balconette",
+      "InnerTop-Bikini",
+      "InnerTop-CrossTape",
       "InnerTop-Initial_001",
       "InnerTop-Initial_010",
+      "InnerTop-LaceHarness",
       "InnerTop-LoadedCarrier",
       "InnerTop-PlateCarrier",
       "InnerTop-Preset_F",
       "InnerTop-Service",
+      "InnerTop-Sling",
       "InnerTop-SoftArmor",
+      "InnerTop-Sport",
       "InnerTop-a5b8f6b24880d410",
       "InnerTop-e00ddae4fe031177",
       "InnerTop-e2e2eafb8b39c1c2"
@@ -820,6 +831,8 @@
       "Socks-116",
       "Socks-117",
       "Socks-8497eab952fcf409",
+      "Socks-Fishnet",
+      "Socks-Garter",
       "Socks-Initial_1001",
       "Socks-be1d2665ee26c5a0",
       "Socks-c0e1ab2cabcfebac"

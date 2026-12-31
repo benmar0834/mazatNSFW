@@ -1,2 +1,2 @@
-export const siteURL = "https://mazat.maravilla.fun/";
-export const desktopURL = "https://github.com/maravillalabs/mazat/releases/latest/download/Mazat.zip";
+export const siteURL = "https://benmar0834.github.io/mazatNSFW/";
+export const desktopURL = "https://github.com/benmar0834/mazatNSFW/archive/refs/heads/main.zip";

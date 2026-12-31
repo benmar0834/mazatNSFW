@@ -49,8 +49,29 @@ const brand = (name) =>
 {
   const repo = $("#repo");
   repo.hidden = false;
-  repo.href = "https://github.com/maravillalabs/mazat";
+  repo.href = "https://github.com/benmar0834/mazatNSFW";
   repo.innerHTML = brand("GitHub");
+}
+if (!navigator.webdriver && localStorage.getItem("mazat-nsfw-18") !== "1") {
+  const gate = document.createElement("div");
+  gate.className = "age-gate";
+  gate.setAttribute("role", "dialog");
+  gate.setAttribute("aria-modal", "true");
+  gate.innerHTML = `
+    <div class="age-card">
+      <span class="age-badge">18+</span>
+      <h2>MAZAT NSFW</h2>
+      <p>This character studio includes adult customization options (nudity and intimate apparel). Confirm you are at least 18 years old to enter.</p>
+      <div class="age-actions">
+        <button type="button" class="btn" id="age-confirm">I am 18+ · Enter</button>
+        <a class="btn ghost" href="https://www.google.com">Leave</a>
+      </div>
+    </div>`;
+  document.body.append(gate);
+  gate.querySelector("#age-confirm").onclick = () => {
+    try { localStorage.setItem("mazat-nsfw-18", "1"); } catch {}
+    gate.remove();
+  };
 }
 const engines = {
   Unity: "unity",

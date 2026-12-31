@@ -28800,5 +28800,95 @@
         "color": "#0c0c0c"
       }
     ]
+  },
+  {
+    "id": "Socks-Garter",
+    "slot": "Socks",
+    "label": "Garter",
+    "layers": [
+      "socks-garter.png"
+    ],
+    "mask": [
+      "987912e98e3b1128.png"
+    ],
+    "parts": [],
+    "dyes": [
+      {
+        "key": "Socks-Garter.layer",
+        "color": "#141416"
+      }
+    ]
+  },
+  {
+    "id": "Socks-Fishnet",
+    "slot": "Socks",
+    "label": "Fishnet",
+    "layers": [
+      "socks-fishnet.png"
+    ],
+    "mask": [
+      "987912e98e3b1128.png"
+    ],
+    "parts": [],
+    "dyes": [
+      {
+        "key": "Socks-Fishnet.layer",
+        "color": "#121214"
+      }
+    ]
+  },
+  {
+    "id": "InnerTop-Sling",
+    "slot": "InnerTop",
+    "label": "Sling",
+    "layers": [
+      "inner-top-sling.png"
+    ],
+    "mask": [
+      "987912e98e3b1128.png"
+    ],
+    "parts": [],
+    "dyes": [
+      {
+        "key": "InnerTop-Sling.layer",
+        "color": "#141416"
+      }
+    ]
+  },
+  {
+    "id": "InnerTop-LaceHarness",
+    "slot": "InnerTop",
+    "label": "LaceHarness",
+    "layers": [
+      "inner-top-laceharness.png"
+    ],
+    "mask": [
+      "987912e98e3b1128.png"
+    ],
+    "parts": [],
+    "dyes": [
+      {
+        "key": "InnerTop-LaceHarness.layer",
+        "color": "#121214"
+      }
+    ]
+  },
+  {
+    "id": "InnerBottom-Tattoo",
+    "slot": "InnerBottom",
+    "label": "Tattoo",
+    "layers": [
+      "inner-bottom-tattoo.png"
+    ],
+    "mask": [
+      "987912e98e3b1128.png"
+    ],
+    "parts": [],
+    "dyes": [
+      {
+        "key": "InnerBottom-Tattoo.layer",
+        "color": "#16101c"
+      }
+    ]
   }
 ]

@@ -404,7 +404,7 @@ if (
       'node tools/create.mjs --find "Fox charm" --slot Belts',
       "node tools/create.mjs --list sides pairs headpieceFit   or --list tags",
       "node tools/create.mjs --pieces [query] [--slot Tops] [--body Male|Female] [--offset 24] [--details]",
-      "node tools/create.mjs recipe.json [output-name]",
+      "node tools/create.mjs recipe.json [output-name] [--variants]",
       "See AGENTS.md and examples/anime-detailed.json, examples/wardrobe.json or examples/asymmetric.json. Use --pieces ID --details for clothing finishes and dye keys.",
     ].join("\n");
     if (!file) throw Error(usage);
@@ -419,7 +419,49 @@ if (
     else if (file === "--list") result = await availableOptions(args);
     else {
       const json = (await readFile(file, "utf8")).replace(/^\uFEFF/, "");
-      result = await createCharacter(JSON.parse(json), stem);
+      const parsed = JSON.parse(json);
+      const batch = process.argv.slice(2).includes("--variants");
+      const cleanStem = stem === "--variants" ? undefined : stem;
+      if (!batch) {
+        result = await createCharacter(parsed, cleanStem);
+      } else {
+        const baseName = cleanStem || "character";
+        const body = cast.find((c) => c.id === parsed.base)?.body || "Female";
+        const male = body === "Male";
+        const strip = (src) => {
+          const copy = structuredClone(src);
+          copy.wear = {};
+          copy.outfit = "none";
+          if (copy.build !== "Chibi") copy.nipples = true;
+          delete copy.textureLayouts;
+          delete copy.sides;
+          delete copy.pairs;
+          if (copy.patterns) {
+            copy.patterns = copy.patterns.hat ? { hat: copy.patterns.hat } : {};
+          }
+          const first = ["Tio", "Rimor"].includes(copy.base) ? 16 : 23;
+          for (const f of ["tints", "textures"]) {
+            if (!copy[f]) continue;
+            copy[f] = Object.fromEntries(
+              Object.entries(copy[f]).filter(([k]) => /^\d+$/.test(k) && Number(k) < first),
+            );
+          }
+          return copy;
+        };
+        const nude = strip(parsed);
+        const uw = strip(parsed);
+        uw.wear = {
+          InnerTop: male ? "InnerTop-Sport" : "InnerTop-Balconette",
+          InnerBottom: male ? "InnerBottom-Sport" : "InnerBottom-HighCut",
+        };
+        result = {
+          variants: {
+            dressed: await createCharacter(parsed, baseName + "-dressed"),
+            underwear: await createCharacter(uw, baseName + "-underwear"),
+            nude: await createCharacter(nude, baseName + "-nude"),
+          },
+        };
+      }
     }
     const compact = file === "--find" || (file === "--list" && stem);
     console.log(JSON.stringify(result, null, compact ? 0 : 2));

@@ -45,8 +45,57 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-body:has(dialog[open]) {
+body:has(dialog[open]),
+body:has(.age-gate) {
   overflow: hidden;
+}
+.age-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #08080aeb;
+  backdrop-filter: blur(14px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.age-card {
+  max-width: 440px;
+  width: 100%;
+  background: #111015;
+  border: 1px solid #ff5ea855;
+  border-radius: 16px;
+  padding: 28px 26px;
+  text-align: center;
+  box-shadow: 0 18px 50px #000c;
+}
+.age-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: #ff5ea826;
+  color: #ff5ea8;
+  border: 1px solid #ff5ea866;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.age-card h2 {
+  font-family: var(--serif);
+  font-size: 30px;
+  margin-bottom: 10px;
+  color: #fff0f7;
+}
+.age-card p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+.age-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 a,
 button {

@@ -278,6 +278,15 @@ export function validate(p, lib) {
     throw Error("Use a fitted Mazat project to preserve the full body.");
   if (p.nipples !== undefined && typeof p.nipples !== "boolean")
     throw Error("Invalid body detail setting.");
+  if (p.nippleSize !== undefined && (!Number.isInteger(p.nippleSize) || p.nippleSize < 50 || p.nippleSize > 220))
+    throw Error("Invalid nipple size.");
+  if (p.nippleColor !== undefined && p.nippleColor !== "" && !/^#[\da-f]{6}$/i.test(p.nippleColor))
+    throw Error("Invalid nipple color.");
+  for (const k of ["bodyBlush", "bodyFreckles"])
+    if (p[k] !== undefined && (!Number.isInteger(p[k]) || p[k] < 0 || p[k] > 100))
+      throw Error("Invalid body detail setting: " + k);
+  if (p.tanlines !== undefined && !["", "bikini", "string"].includes(p.tanlines))
+    throw Error("Invalid tanlines setting.");
   if (p.sculpt !== undefined) {
     if (p.base === "import") throw Error("Sculpt requires a fitted starter.");
     sculptSettings(findModel(p.base).body, p.sculpt);

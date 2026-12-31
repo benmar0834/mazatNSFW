@@ -6,7 +6,7 @@ import { readAvatar } from "../src/avatar.js";
 import { detailedStarter } from "../src/catalog.js";
 import { compose, imageAt } from "../src/compose.js";
 import { stream } from "../src/fit.js";
-import { selectPiece, undress } from "../src/pieces.js";
+import { selectPiece, undress, applyWardrobePreset } from "../src/pieces.js";
 import { fitSide } from "../src/side-fit.js";
 import { canSeparate, setWornSide, traitSides, wornSide } from "../src/sides.js";
 import { fitFaceGear, neckWrap, traits, validateTraits } from "../src/traits.js";
@@ -240,4 +240,21 @@ test("undress removes all worn clothes and garment overrides while keeping head 
   assert.deepEqual(p.tints, { "1": "#ffffff" });
   const model = await exported(p);
   assert.ok(model.doc.materials.some(m => /_Body_\d+_SKIN/.test(m.name)));
+
+  p.nippleSize = 180;
+  p.nippleColor = "#cf7478";
+  p.bodyBlush = 40;
+  p.bodyFreckles = 35;
+  p.tanlines = "bikini";
+  const detailedSkin = await exported(p);
+  assert.ok(detailedSkin.doc.materials.some(m => /_Body_\d+_SKIN/.test(m.name)));
+
+  applyWardrobePreset(p, "bikini", catalog, "Female");
+  assert.equal(p.wear.InnerTop, "InnerTop-Bikini");
+  assert.equal(p.wear.InnerBottom, "InnerBottom-Bikini");
+  assert.equal(p.tints["InnerTop-Bikini.layer"], "#ff5ea8");
+
+  applyWardrobePreset(p, "underwear", catalog, "Male");
+  assert.equal(p.wear.InnerTop, "InnerTop-Sport");
+  assert.equal(p.wear.InnerBottom, "InnerBottom-Sport");
 });

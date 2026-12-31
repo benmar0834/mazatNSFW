@@ -103,7 +103,9 @@ export function preview(canvas) {
           : height - 0.183
         : type === "torso"
           ? height * 0.68
-          : height * 0.485;
+          : type === "hips"
+            ? height * 0.525
+            : height * 0.485;
     const distance = pack ? height * 1.51 / Math.min(1, camera.aspect) :
       type === "face"
         ? chibi
@@ -111,8 +113,10 @@ export function preview(canvas) {
           : 1.13
         : type === "torso"
           ? height * 1.39
-          : height *
-            Math.max(2.52, (motion.tpose() ? 2.02 : 1.01) / camera.aspect);
+          : type === "hips"
+            ? height * 1.16
+            : height *
+              Math.max(2.52, (motion.tpose() ? 2.02 : 1.01) / camera.aspect);
     const target = new T.Vector3(0, y, 0);
     const to = pack
       ? new T.Vector3(distance * 0.42, y + 0.14, -distance * 0.91)

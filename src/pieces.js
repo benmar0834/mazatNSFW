@@ -80,6 +80,40 @@ export function undress(p) {
   }
 }
 
+export function applyWardrobePreset(p, mode, catalog = [], body = "Female") {
+  undress(p);
+  if (mode === "nude") return;
+  const male = body === "Male";
+  if (mode === "underwear") {
+    selectPiece(p, "InnerTop", male ? "InnerTop-Sport" : "InnerTop-Balconette", catalog);
+    selectPiece(p, "InnerBottom", male ? "InnerBottom-Sport" : "InnerBottom-HighCut", catalog);
+    return;
+  }
+  if (mode === "bikini") {
+    selectPiece(p, "InnerTop", "InnerTop-Bikini", catalog);
+    selectPiece(p, "InnerBottom", "InnerBottom-Bikini", catalog);
+    p.tints["InnerTop-Bikini.layer"] = "#ff5ea8";
+    p.tints["InnerBottom-Bikini.layer"] = "#ff5ea8";
+    return;
+  }
+  if (mode === "random") {
+    const pick = (slot) => {
+      const pool = catalog.filter(
+        (x) =>
+          x.slot === slot &&
+          !x.hidden &&
+          (slot !== "InnerTop" || !carrier(x.id)) &&
+          (!male || slot !== "InnerTop" || ["InnerTop-003", "InnerTop-Sport", "InnerTop-Bikini", "InnerTop-CrossTape"].includes(x.id)),
+      );
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : "";
+    };
+    for (const slot of ["InnerTop", "InnerBottom", "Tops", "Bottoms", "Shoes"]) {
+      const id = pick(slot);
+      if (id) selectPiece(p, slot, id, catalog);
+    }
+  }
+}
+
 export function selectPiece(p, slot, id, catalog = [], { other = false, side } = {}) {
   const hair = Object.hasOwn(styles, slot),
     group = hair ? "locks" : "wear";
@@ -732,27 +766,152 @@ export async function dress(
   polish(data, width, height, toenails);
   // Both fitted rigs share the same chest UV islands. Shade the skin before
   // underwear and coverage masks so fabric always covers this optional layer.
-  if (detail)
+  const skinOpts =
+    typeof detail === "object" && detail
+      ? detail
+      : detail
+        ? { nipples: true, size: 135 }
+        : null;
+  if (skinOpts?.tanlines) {
+    const isString = skinOpts.tanlines === "string";
+    for (let y = Math.floor(0.22 * height); y < Math.ceil(0.64 * height); y++) {
+      const v = (y + 0.5) / height;
+      for (let x = Math.floor(0.24 * width); x < Math.ceil(0.76 * width); x++) {
+        const u = (x + 0.5) / width;
+        const du = Math.abs(u - 0.5);
+        let mask = 0;
+        // Top tanline (triangles or band)
+        if (v >= 0.23 && v <= 0.305) {
+          if (isString) {
+            const c = Math.hypot(Math.abs(du - 0.05), v - 0.262);
+            mask = Math.max(mask, Math.min(1, Math.max(0, (0.024 - c) * 140)));
+          } else {
+            const tri = 0.038 * Math.max(0, (v - 0.232) / 0.068);
+            if (Math.abs(du - 0.05) <= tri) mask = 1;
+            else if (v >= 0.29 && v <= 0.298) mask = 0.85;
+          }
+        }
+        // Bottom tanline
+        if (v >= 0.498 && v <= 0.632) {
+          if (isString) {
+            if (v <= 0.506) mask = 0.9;
+            else if (v <= 0.556 && du <= 0.024 * (1 - (v - 0.506) / 0.05) + 0.004) mask = 1;
+            else if (du <= 0.004) mask = 1;
+          } else {
+            if (du > 0.088 && v <= 0.508) mask = 0.9;
+            else if (du <= 0.088 && v <= 0.632 - 0.124 * Math.min(1, Math.max(0, (du - 0.013) / 0.075))) mask = 1;
+          }
+        }
+        if (mask > 0) {
+          const i = (y * width + x) * 4;
+          const lift = 0.13 * mask;
+          data[i] = Math.min(255, Math.round(data[i] + (255 - data[i]) * lift));
+          data[i + 1] = Math.min(255, Math.round(data[i + 1] + (255 - data[i + 1]) * lift * 1.05));
+          data[i + 2] = Math.min(255, Math.round(data[i + 2] + (255 - data[i + 2]) * lift * 1.12));
+        }
+      }
+    }
+  }
+  if (skinOpts?.blush > 0) {
+    const strength = (skinOpts.blush / 100) * 0.22;
+    const spots = [
+      [0.45, 0.262, 0.036, 0.028],
+      [0.55, 0.262, 0.036, 0.028],
+      [0.37, 0.165, 0.05, 0.026],
+      [0.63, 0.165, 0.05, 0.026],
+      [0.38, 0.515, 0.048, 0.03],
+      [0.62, 0.515, 0.048, 0.03],
+    ];
+    for (const [cu, cv, ru, rv] of spots) {
+      const x0 = Math.max(0, Math.floor((cu - ru) * width));
+      const x1 = Math.min(width, Math.ceil((cu + ru) * width));
+      const y0 = Math.max(0, Math.floor((cv - rv) * height));
+      const y1 = Math.min(height, Math.ceil((cv + rv) * height));
+      for (let y = y0; y < y1; y++) {
+        const dv = ((y + 0.5) / height - cv) / rv;
+        for (let x = x0; x < x1; x++) {
+          const du = ((x + 0.5) / width - cu) / ru;
+          const d2 = du * du + dv * dv;
+          if (d2 >= 1) continue;
+          const w = (1 - d2) * (1 - d2) * strength;
+          const i = (y * width + x) * 4;
+          data[i] = Math.min(255, Math.round(data[i] * (1 + w * 0.18)));
+          data[i + 1] = Math.round(data[i + 1] * (1 - w * 0.42));
+          data[i + 2] = Math.round(data[i + 2] * (1 - w * 0.34));
+        }
+      }
+    }
+  }
+  if (skinOpts?.freckles > 0) {
+    const density = skinOpts.freckles / 100;
+    const count = Math.round(420 * density);
+    const dotR = Math.max(1.2, width * 0.00095);
+    for (let n = 0; n < count; n++) {
+      const h1 = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      const h2 = Math.sin(n * 269.5 + 183.3) * 43758.5453;
+      const h3 = Math.sin(n * 419.2 + 71.9) * 43758.5453;
+      const u = 0.27 + (h1 - Math.floor(h1)) * 0.46;
+      const v = 0.135 + (h2 - Math.floor(h2)) * 0.115;
+      const strength = 0.14 + (h3 - Math.floor(h3)) * 0.18 * density;
+      const cx = u * width, cy = v * height;
+      const rad = dotR * (0.7 + (h3 - Math.floor(h3)) * 0.7);
+      for (let y = Math.max(0, Math.floor(cy - rad - 1)); y <= Math.min(height - 1, Math.ceil(cy + rad + 1)); y++) {
+        for (let x = Math.max(0, Math.floor(cx - rad - 1)); x <= Math.min(width - 1, Math.ceil(cx + rad + 1)); x++) {
+          const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+          if (d >= rad) continue;
+          const a = (1 - d / rad) * strength;
+          const i = (y * width + x) * 4;
+          data[i] = Math.round(data[i] * (1 - a * 0.22));
+          data[i + 1] = Math.round(data[i + 1] * (1 - a * 0.44));
+          data[i + 2] = Math.round(data[i + 2] * (1 - a * 0.52));
+        }
+      }
+    }
+  }
+  if (skinOpts?.nipples) {
+    const scale = (skinOpts.size ?? 135) / 100;
+    const outerR = 0.0075 * scale;
+    const innerR = 0.0027 * scale;
+    const span = outerR + 0.003;
+    const rgb = skinOpts.color
+      ? skinOpts.color.match(/\w\w/g).map((s) => parseInt(s, 16))
+      : null;
     for (const u of [0.45, 0.55]) {
-      for (let y = Math.floor(0.252 * height); y < 0.272 * height; y++)
+      for (
+        let y = Math.max(0, Math.floor((0.262 - span) * height));
+        y < Math.min(height, Math.ceil((0.262 + span) * height));
+        y++
+      )
         for (
-          let x = Math.floor((u - 0.01) * width);
-          x < (u + 0.01) * width;
+          let x = Math.max(0, Math.floor((u - span) * width));
+          x < Math.min(width, Math.ceil((u + span) * width));
           x++
         ) {
           const r = Math.hypot(
             (x + 0.5) / width - u,
             (y + 0.5) / height - 0.262,
           );
-          const coverage = Math.min(1, Math.max(0, (0.0075 - r) * width + 0.5));
-          const amount = coverage * (r < 0.0025 ? 1 : 0.63);
+          const coverage = Math.min(1, Math.max(0, (outerR - r) * width + 0.6));
+          if (coverage <= 0) continue;
+          const tip = Math.min(1, Math.max(0, (innerR - r) * width + 0.6));
+          const amount = coverage * (0.58 + 0.42 * tip);
           const i = (y * width + x) * 4;
-          for (let k = 0; k < 3; k++)
-            data[i + k] = Math.round(
-              data[i + k] * (1 - amount * [0.16, 0.38, 0.31][k]),
-            );
+          if (rgb) {
+            const mix = amount * 0.78;
+            const dark = 1 - tip * 0.18;
+            for (let k = 0; k < 3; k++)
+              data[i + k] = Math.round(
+                (data[i + k] * (1 - mix) + rgb[k] * mix) * dark,
+              );
+          } else {
+            for (let k = 0; k < 3; k++)
+              data[i + k] = Math.round(
+                data[i + k] * (1 - amount * [0.18, 0.42, 0.34][k]),
+              );
+          }
         }
     }
+  }
   for (const row of rows)
     for (const file of row.shell ? [] : row.layers)
       apply(

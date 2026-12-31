@@ -33,7 +33,7 @@ const limbSlots = new Set([
 ]);
 // The waistband joins these on the torso. Splitting it would cut through
 // a continuous garment. Separate stockings and socks can be worn singly.
-const joined = new Set(["Socks-001", "Socks-002", "Socks-003", "Socks-104", "Socks-108", "Socks-be1d2665ee26c5a0"]);
+const joined = new Set(["Socks-001", "Socks-002", "Socks-003", "Socks-104", "Socks-108", "Socks-be1d2665ee26c5a0", "Socks-Garter"]);
 export const traitSlot = slot => slot === "headpiece" || slot === "earrings";
 export function canSeparate(slot, id) {
   if (typeof id !== "string" || !id || id === "none") return false;

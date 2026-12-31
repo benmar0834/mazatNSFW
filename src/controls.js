@@ -32,7 +32,7 @@ import {
   fabrics,
 } from "./wardrobe.js";
 import { shadingFor, presets, shaderChoices, ranges, shadowColors } from "./shading.js";
-import { selectPiece, undress, clothes, companions, styles } from "./pieces.js";
+import { selectPiece, undress, applyWardrobePreset, clothes, companions, styles } from "./pieces.js";
 import {
   cast,
   features,
@@ -58,6 +58,7 @@ const eyeTones = [
   "#ce3f48",
   "#a0acbe",
 ];
+const sessionSnapshots = [];
 export const groups = {
   Face: [
     "eyeSize",
@@ -95,7 +96,7 @@ export function resetSection(p, initial, tab) {
       "browColor",
     ],
     Hair: ["style", "hair", "locks"],
-    Body: ["tone", "build", "preserveFullBody"],
+    Body: ["tone", "build", "preserveFullBody", "nipples", "nippleSize", "nippleColor", "bodyBlush", "bodyFreckles", "tanlines"],
     Clothes: ["eyewear", "eyewearColors", "eyewearSide", "covering", "coveringColors", "hat", "hatColors", "optics", "opticsRaised", "comms", "earrings", "earringsColors", "earringsPairColors", "headpiece", "headpieceColors", "headpiecePairColors", "headpieceFit", "headpiecePairFit", "sides", "pairs", "toenails", "outfit", "wear", "patterns", "textures", "textureLayouts", "tints"],
   };
   for (const k of keys[tab])
@@ -237,6 +238,198 @@ export function panel(root, tab, p, lib, parts, change, upload) {
     };
     palette.onchange();
     detailUI?.skin(selected);
+  }
+  function rangeRow(title, key, min, max, fallback) {
+    const val = p[key] ?? fallback;
+    const label = node("label", "range", title);
+    const output = node("output", "");
+    const input = node("input", "");
+    input.type = "range";
+    input.min = min;
+    input.max = max;
+    input.value = val;
+    input.setAttribute("aria-label", t(title));
+    const sync = () => {
+      output.textContent = input.value + "%";
+      input.style.setProperty("--pct", ((input.value - min) / (max - min)) * 100 + "%");
+    };
+    input.oninput = () => {
+      sync();
+      change((q) => {
+        const n = Number(input.value);
+        if (n === fallback) delete q[key];
+        else q[key] = n;
+      }, key);
+    };
+    input.ondblclick = () => change((q) => delete q[key]);
+    sync();
+    label.append(output, input);
+    root.append(label);
+  }
+  function nippleControls(compact = false) {
+    const toggle = node("label", "skin-detail", "Nipples");
+    const input = node("input", "");
+    input.type = "checkbox";
+    input.checked = !!p.nipples;
+    input.onchange = () =>
+      change((q) => {
+        if (input.checked) q.nipples = true;
+        else delete q.nipples;
+      });
+    toggle.append(input);
+    root.append(toggle);
+    if (p.nipples) {
+      rangeRow("Nipple size", "nippleSize", 50, 220, 135);
+      if (!compact) {
+        const nipTones = [
+          { label: "Base", value: "" },
+          { label: "Soft rose", value: "#d88c94", color: "#d88c94" },
+          { label: "Coral pink", value: "#cf7478", color: "#cf7478" },
+          { label: "Berry", value: "#a95260", color: "#a95260" },
+          { label: "Warm tan", value: "#9e6355", color: "#9e6355" },
+          { label: "Cocoa", value: "#693b34", color: "#693b34" },
+        ];
+        const cur = p.nippleColor || "";
+        const pick = (val) => change((q) => {
+          if (val) q.nippleColor = val;
+          else delete q.nippleColor;
+        });
+        heading("Nipple tone", cur || "Base");
+        options(nipTones, cur, pick, "swatches");
+        root.lastElementChild.firstElementChild.after(
+          hexInput("Nipple hex color", cur, (val) => pick(val || "")),
+        );
+      }
+    }
+  }
+  function skinDetailsPicker() {
+    heading("Skin details");
+    nippleControls(false);
+    rangeRow("Body blush", "bodyBlush", 0, 100, 0);
+    rangeRow("Body freckles", "bodyFreckles", 0, 100, 0);
+    heading("Tanlines");
+    options(
+      [
+        { label: "None", value: "" },
+        { label: "Bikini", value: "bikini" },
+        { label: "Micro string", value: "string" },
+      ],
+      p.tanlines || "",
+      (val) => change((q) => {
+        if (val) q.tanlines = val;
+        else delete q.tanlines;
+      }),
+      "motion-strength",
+    );
+  }
+  function snapshotsBar() {
+    heading("Snapshots");
+    const bar = node("div", "preset-bar");
+    const add = node("button", "quiet", "Save snapshot");
+    const active = sessionSnapshots.filter((s) => s.base === p.base);
+    add.onclick = () => {
+      const same = sessionSnapshots.filter((s) => s.base === p.base);
+      if (same.length >= 4) {
+        const idx = sessionSnapshots.findIndex((s) => s.base === p.base);
+        if (idx >= 0) sessionSnapshots.splice(idx, 1);
+      }
+      sessionSnapshots.push(structuredClone(p));
+      panel(root, tab, p, lib, parts, change, upload);
+    };
+    bar.append(add);
+    if (active.length) {
+      const clear = node("button", "quiet", "Clear snapshots");
+      clear.onclick = () => {
+        for (let i = sessionSnapshots.length - 1; i >= 0; i--)
+          if (sessionSnapshots[i].base === p.base) sessionSnapshots.splice(i, 1);
+        panel(root, tab, p, lib, parts, change, upload);
+      };
+      bar.append(clear);
+    }
+    active.forEach((snap, idx) => {
+      const btn = node("button", "outline", "");
+      btn.textContent = "#" + (idx + 1);
+      btn.onclick = () =>
+        change((q) => {
+          for (const k of Object.keys(q)) delete q[k];
+          Object.assign(q, structuredClone(snap));
+        });
+      bar.append(btn);
+    });
+    root.append(bar);
+  }
+  function downloadBodyUvGuide() {
+    const c = document.createElement("canvas");
+    c.width = 2048;
+    c.height = 2048;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#121216";
+    ctx.fillRect(0, 0, 2048, 2048);
+    ctx.strokeStyle = "#ffffff18";
+    ctx.lineWidth = 2;
+    for (let i = 0; i <= 2048; i += 128) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 2048); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(2048, i); ctx.stroke();
+    }
+    const zone = (x, y, w, h, color, title) => {
+      ctx.fillStyle = color + "28";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = "#fff0f7";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText(title, x + 18, y + 46);
+    };
+    zone(0, 0, 2048, 256, "#98ddee", "NECK / COLLAR (y: 0..256)");
+    zone(490, 260, 1068, 720, "#ff5ea8", "TORSO / CHEST & BACK (x: 490..1557)");
+    zone(490, 980, 1068, 316, "#ff9ec9", "WAIST / PELVIS (x: 490..1557, y: 980..1295)");
+    zone(0, 1035, 488, 1013, "#ad83d0", "LEFT / RIGHT LEG (x: 0..488)");
+    zone(1559, 1035, 489, 1013, "#ad83d0", "LEFT / RIGHT LEG (x: 1559..2047)");
+    zone(495, 1185, 1058, 430, "#76b783", "FEET ISLANDS (x: 495..1553, y: 1185..1615)");
+    ctx.strokeStyle = "#fff0f7";
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(1024, 0); ctx.lineTo(1024, 2048); ctx.stroke();
+    ctx.setLineDash([]);
+    for (const cx of [922, 1126]) {
+      ctx.strokeStyle = "#ff4d9e";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, 537, 26, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 34, 537); ctx.lineTo(cx + 34, 537); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 503); ctx.lineTo(cx, 571); ctx.stroke();
+    }
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mazat-body-uv-guide.png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, "image/png");
+  }
+  function uvGuidePicker() {
+    heading("Body UV & custom texture");
+    const dl = node("button", "quiet wide", "Download Body UV guide");
+    dl.onclick = downloadBodyUvGuide;
+    root.append(dl);
+    const bodyMat = parts.all?.find((m) => /_Body_\d+_SKIN|^body$/i.test(m.name));
+    if (bodyMat) {
+      const idx = String(bodyMat.originalIndex ?? bodyMat.i);
+      const hasCustom = !!(p.textures[idx] ?? p.textures[bodyMat.i]);
+      const up = node("button", "outline wide", hasCustom ? "Replace custom PNG" : "Apply PNG texture");
+      up.style.marginTop = "8px";
+      up.onclick = () => upload(idx, bodyMat.i);
+      root.append(up);
+      if (hasCustom) {
+        const rm = node("button", "quiet wide", "Restore original texture");
+        rm.onclick = () =>
+          change((q) => {
+            delete q.textures[idx];
+            delete q.textures[bodyMat.i];
+          });
+        root.append(rm);
+      }
+    }
   }
 
   function colorPicker(label, hexLabel, tint, applyTint, base) {
@@ -606,16 +799,27 @@ export function panel(root, tab, p, lib, parts, change, upload) {
       row.append(b);
     }
     if (order.length) root.append(row);
-    if (!hair && (p.outfit !== "none" || Object.keys(p.wear ?? {}).length)) {
-      const btn = node("button", "quiet wide", "Undress");
-      btn.onclick = () => {
-        delete root.dataset.material;
-        delete root.dataset.packSurface;
-        delete root.dataset.companion;
-        delete root.dataset.opposite;
-        change((q) => undress(q));
-      };
-      root.append(btn);
+    if (!hair) {
+      const bar = node("div", "preset-bar");
+      for (const [mode, label] of [
+        ["nude", "Undress"],
+        ["underwear", "Underwear"],
+        ["bikini", "Bikini"],
+        ["random", "Random outfit"],
+      ]) {
+        const btn = node("button", "quiet", label);
+        if (mode === "nude" && p.outfit === "none" && !Object.keys(p.wear ?? {}).length)
+          btn.disabled = true;
+        btn.onclick = () => {
+          delete root.dataset.material;
+          delete root.dataset.packSurface;
+          delete root.dataset.companion;
+          delete root.dataset.opposite;
+          change((q) => applyWardrobePreset(q, mode, lib.pieces || [], stock.body));
+        };
+        bar.append(btn);
+      }
+      root.append(bar);
     }
     if (slot === "FaceGear") {
       const choices = { eyewear: "Eyewear", covering: "Face coverings" };
@@ -705,17 +909,7 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         ),
       );
     if (slot === "InnerTop" && p.build !== "Chibi") {
-      const toggle = node("label", "skin-detail", "Nipples");
-      const input = node("input", "");
-      input.type = "checkbox";
-      input.checked = !!p.nipples;
-      input.onchange = () =>
-        change((q) => {
-          if (input.checked) q.nipples = true;
-          else delete q.nipples;
-        });
-      toggle.append(input);
-      root.append(toggle);
+      nippleControls(true);
     }
     const entries = rackEntries(
       lib.pieces || [],
@@ -1204,6 +1398,12 @@ export function panel(root, tab, p, lib, parts, change, upload) {
         const note = node("p", "outfit-note", "Keep all skin under clothing in preview and export. Some poses may show clipping.");
         note.id = "body-export-note";
         root.append(toggle, note);
+        if (parts.batchExport) {
+          const batch = node("button", "outline wide", "Export variants (ZIP)");
+          batch.style.marginTop = "10px";
+          batch.onclick = () => parts.batchExport();
+          root.append(batch);
+        }
       }
     }
     const sculptEnabled =
@@ -1231,12 +1431,22 @@ export function panel(root, tab, p, lib, parts, change, upload) {
       }
     }
     skinPicker();
+    if (stock && p.build !== "Chibi" && (p.outfit === "none" || Object.keys(p.wear ?? {}).length)) {
+      skinDetailsPicker();
+    }
+    if (stock) {
+      uvGuidePicker();
+      snapshotsBar();
+    }
     if (!sculptEnabled && parts.face && parts.body) {
       heading("Proportions");
       sliders(groups.Body);
     }
   } else if (tab === "Clothes") {
-    if (stock) rack(false);
+    if (stock) {
+      snapshotsBar();
+      rack(false);
+    }
     const slot = root.dataset.wear;
     if (["Earrings", "Headpieces", "Hats", "FaceGear"].includes(slot)) {
       root.scrollTop = scroll;

@@ -40,7 +40,7 @@ function page(html, path, title, description, guide = false) {
       name:"MAZAT NSFW", applicationCategory:"DesignApplication",
       operatingSystem:"Web, Windows, macOS", softwareVersion:manifest.version,
       offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},
-      downloadUrl:desktopURL,sameAs:"https://github.com/maravillalabs/mazat"
+      downloadUrl:desktopURL,sameAs:"https://github.com/benmar0834/mazatNSFW"
     })
   };
   const meta = {
@@ -64,7 +64,7 @@ function page(html, path, title, description, guide = false) {
   write(path+"index.html", html);
 }
 const landing = readFileSync(root+"index.html","utf8")
-  .replace('id="repo" hidden', 'id="repo" href="https://github.com/maravillalabs/mazat"')
+  .replace('id="repo" hidden', 'id="repo" href="https://github.com/benmar0834/mazatNSFW"')
   .replaceAll('href="#docs"', 'href="./docs/intro/"')
   .replace(/href="#docs\/(\w+)"/g,'href="./docs/$1/"');
 page(landing, "", "MAZAT NSFW — Free 3D Anime Character Editor for Games",

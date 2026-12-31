@@ -60,7 +60,9 @@ import { builds, buildDescriptions, buildLabel, usesSculpt } from "./physiques.j
 import { detailed, detailedDefaults } from "./detailed/settings.js";
 import { findModel, project, validate, sculptStarter, detailedStarter } from "./catalog.js";
 import { readAvatar, packAvatar, projectSource } from "./avatar.js";
-import { editableParts, fromBase64 } from "./compose.js";
+import { zipSync, strToU8 } from "fflate";
+import { applyWardrobePreset } from "./pieces.js";
+import { editableParts, fromBase64, compose } from "./compose.js";
 import { preview } from "./preview.js";
 import { libraryBrowser } from "./library.js";
 import { clothingView, panel, resetSection } from "./controls.js";
@@ -528,7 +530,7 @@ worker.onmessage = async ({ data: { ticket, bytes: result, error, source, refit,
     const wear = wearKey(recipe);
     const update =
       !loaded || parts.build !== recipe.build || parts.outfit !== recipe.outfit || parts.wear !== wear;
-    parts = { ...nextParts, wear, build: recipe.build, outfit: recipe.outfit, cameraView: viewer.cameraView };
+    parts = { ...nextParts, wear, build: recipe.build, outfit: recipe.outfit, cameraView: viewer.cameraView, batchExport };
     $("workspace").classList.remove("pending");
     shownTicket = ticket;
     dragging = inFlight = queuedPreview = null;
@@ -1012,6 +1014,64 @@ function importOnly() {
   if (webSamples) offerSamples(webSamples);
   showRecent();
 }
+async function batchExport() {
+  if (!output || !recipe || !lib) return;
+  notify("Exporting variants…");
+  try {
+    const stem = (recipe.name.trim() || "character").replace(/[<>:"/\\|?*]+/g, "-");
+    const stock = findModel(recipe.base);
+    const body = stock?.body || "Female";
+    const dressed = structuredClone(recipe);
+    const uw = structuredClone(recipe);
+    applyWardrobePreset(uw, "underwear", lib.pieces || [], body);
+    const nude = structuredClone(recipe);
+    applyWardrobePreset(nude, "nude", lib.pieces || [], body);
+    const portrait =
+      recipe.base === "import" ||
+      output.doc.extensions.VRMC_vrm.meta.thumbnailImage != null
+        ? undefined
+        : fromBase64(viewer.portrait(true).split(",")[1]);
+    const files = {};
+    for (const [tag, rec] of [["dressed", dressed], ["underwear", uw], ["nude", nude]]) {
+      const copy = { ...rec, name: (recipe.name.trim() || "Character") + " (" + tag + ")" };
+      const raw = await compose(copy, lib, bytes);
+      const parsed = readAvatar(raw);
+      parsed.doc.extensions.VRMC_vrm.meta.name = copy.name;
+      if (parsed.doc.asset.extras?.mazatAnime && copy.shading) {
+        const { azimuth, elevation, intensity } = shadingFor(copy);
+        parsed.doc.asset.extras.mazatAnime.light = { azimuth, elevation, intensity };
+      }
+      files[stem + "-" + tag + ".avatar.json"] = strToU8(JSON.stringify(copy, null, 2));
+      files[stem + "-" + tag + ".vrm"] = packAvatar(parsed.doc, [parsed.binary], parsed.binary.length, portrait);
+    }
+    download(zipSync(files, { level: 6 }), stem + "-variants.zip");
+  } catch (e) {
+    notify(e.message || "Could not export variants.");
+  }
+}
+
+if (!navigator.webdriver && localStorage.getItem("mazat-nsfw-18") !== "1") {
+  const gate = document.createElement("div");
+  gate.className = "age-gate";
+  gate.setAttribute("role", "dialog");
+  gate.setAttribute("aria-modal", "true");
+  gate.innerHTML = `
+    <div class="age-card">
+      <span class="age-badge">18+</span>
+      <h2>${t("Adult content (18+)")}</h2>
+      <p>${t("This studio includes nudity and intimate apparel customization. Confirm you are 18 or older to enter.")}</p>
+      <div class="age-actions">
+        <button type="button" class="primary" id="age-confirm">${t("I am 18+ · Enter")}</button>
+        <a class="quiet" href="https://www.google.com">${t("Leave")}</a>
+      </div>
+    </div>`;
+  document.body.append(gate);
+  gate.querySelector("#age-confirm").onclick = () => {
+    try { localStorage.setItem("mazat-nsfw-18", "1"); } catch {}
+    gate.remove();
+  };
+}
+
 loadCatalog()
   .then(async (b) => {
     if (!b) return importOnly();

@@ -53,6 +53,16 @@ body:has(#landing:not([hidden])) #settings {
 .slot-tabs + h3 {
   margin: 18px 0 9px;
 }
+.preset-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.preset-bar button {
+  padding: 6px 8px;
+  font-size: 12px;
+}
 h3 small {
   max-width: 65%;
   overflow: hidden;

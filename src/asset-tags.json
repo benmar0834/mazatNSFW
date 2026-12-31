@@ -1001,5 +1001,18 @@
   "earrings-prismDrop": ["Elegant","Formal","Futuristic","Neutral","Detailed"],
   "earrings-tassel": ["Elegant","Traditional","Feminine","Statement"],
   "AccessoryWaist-Jacket": ["Cool","Casual","Sporty","Neutral","Detailed"],
-  "AccessoryNeck-Lanyard": ["Cool","Sporty","Streetwear","Neutral","Detailed"]
+  "AccessoryNeck-Lanyard": ["Cool","Sporty","Streetwear","Neutral","Detailed"],
+  "InnerBottom-Sport": ["Casual","Sporty","Neutral","Minimal"],
+  "InnerBottom-HighCut": ["Sexy","Casual","Feminine","Minimal"],
+  "InnerBottom-Bikini": ["Sexy","Playful","Feminine","Minimal"],
+  "InnerBottom-String": ["Sexy","Edgy","Neutral","Minimal"],
+  "InnerTop-Sport": ["Casual","Sporty","Neutral","Minimal"],
+  "InnerTop-Balconette": ["Sexy","Elegant","Feminine","Minimal"],
+  "InnerTop-Bikini": ["Sexy","Playful","Feminine","Minimal"],
+  "InnerTop-CrossTape": ["Sexy","Edgy","Alternative","Neutral","Minimal"],
+  "Socks-Garter": ["Sexy","Elegant","Alternative","Feminine","Detailed"],
+  "Socks-Fishnet": ["Sexy","Edgy","Alternative","Neutral","Detailed"],
+  "InnerTop-Sling": ["Sexy","Playful","Neutral","Statement"],
+  "InnerTop-LaceHarness": ["Sexy","Edgy","Alternative","Neutral","Detailed"],
+  "InnerBottom-Tattoo": ["Sexy","Edgy","Fantasy","Neutral","Detailed"]
 }

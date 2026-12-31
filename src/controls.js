@@ -32,7 +32,7 @@ import {
   fabrics,
 } from "./wardrobe.js";
 import { shadingFor, presets, shaderChoices, ranges, shadowColors } from "./shading.js";
-import { selectPiece, clothes, companions, styles } from "./pieces.js";
+import { selectPiece, undress, clothes, companions, styles } from "./pieces.js";
 import {
   cast,
   features,
@@ -606,6 +606,17 @@ export function panel(root, tab, p, lib, parts, change, upload) {
       row.append(b);
     }
     if (order.length) root.append(row);
+    if (!hair && (p.outfit !== "none" || Object.keys(p.wear ?? {}).length)) {
+      const btn = node("button", "quiet wide", "Undress");
+      btn.onclick = () => {
+        delete root.dataset.material;
+        delete root.dataset.packSurface;
+        delete root.dataset.companion;
+        delete root.dataset.opposite;
+        change((q) => undress(q));
+      };
+      root.append(btn);
+    }
     if (slot === "FaceGear") {
       const choices = { eyewear: "Eyewear", covering: "Face coverings" };
       if (neckWrap(p) || (enabled(p.optics) && !p.opticsRaised) || ["flight","riot","shemagh"].includes(p.hat))

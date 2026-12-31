@@ -37,14 +37,14 @@ function page(html, path, title, description, guide = false) {
     "@context":"https://schema.org", "@type":type, name:title, url, description,
     image:photo, inLanguage:"en", publisher:org,
     ...(guide ? {headline:title,author:org} : {
-      name:"Mazat", applicationCategory:"DesignApplication",
+      name:"MAZAT NSFW", applicationCategory:"DesignApplication",
       operatingSystem:"Web, Windows, macOS", softwareVersion:manifest.version,
       offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},
       downloadUrl:desktopURL,sameAs:"https://github.com/maravillalabs/mazat"
     })
   };
   const meta = {
-    "og:type":guide ? "article" : "website", "og:site_name":"Mazat", "og:locale":"en_US",
+    "og:type":guide ? "article" : "website", "og:site_name":"MAZAT NSFW", "og:locale":"en_US",
     "og:url":url, "og:title":title, "og:description":description,
     "og:image":photo, "og:image:type":"image/jpeg", "og:image:width":"1200", "og:image:height":"630", "og:image:alt":alt,
     "twitter:card":"summary_large_image", "twitter:title":title, "twitter:description":description,
@@ -67,9 +67,9 @@ const landing = readFileSync(root+"index.html","utf8")
   .replace('id="repo" hidden', 'id="repo" href="https://github.com/maravillalabs/mazat"')
   .replaceAll('href="#docs"', 'href="./docs/intro/"')
   .replace(/href="#docs\/(\w+)"/g,'href="./docs/$1/"');
-page(landing, "", "Mazat — Free 3D Anime Character Editor for Games",
+page(landing, "", "MAZAT NSFW — Free 3D Anime Character Editor for Games",
   "Free forever and open source. Prototype faster with a rigged character. Edit it yourself or with your AI agent to save time and tokens.");
-page(readFileSync(root+"studio/index.html","utf8"), "studio/", "Mazat Studio — Browser VRM Editor",
+page(readFileSync(root+"studio/index.html","utf8"), "studio/", "MAZAT NSFW Studio — Browser VRM Editor",
   "Create Chibi, Anime and PS2 characters with 12 editable templates, hairstyles, clothing and motion previews. Save a project or export a rigged VRM.");
 const nav = Object.entries(guides).map(([id,[title]]) =>
   '<a href="./docs/'+id+'/">'+escape(title)+'</a>').join("");
@@ -84,7 +84,7 @@ for (const [id,[heading,body]] of Object.entries(guides)) {
     .replace('<aside></aside>', () => "<aside>"+nav+"</aside>")
     .replace('<article id="doc"></article>', () => '<article id="doc"><h1>'+escape(heading)+'</h1>'+content+'</article>')
     .replace('href="#main"', 'href="./docs/'+id+'/#main"');
-  page(html,"docs/"+id+"/",title+" · Mazat Docs",desc,true);
+  page(html,"docs/"+id+"/",title+" · MAZAT NSFW Docs",desc,true);
 }
 for (const file of ["mazat.jpg","icon-32.png","icon-180.png","icon-512.png"])
   copyFileSync("site/social/"+file,root+file);

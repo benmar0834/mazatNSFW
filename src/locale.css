@@ -51,7 +51,7 @@
   #controls .option { overflow-wrap: anywhere; }
 }
 :root[data-theme="light"] #app-version {
-  color: #fff9ed;
+  color: #fff0f7;
   text-shadow: 0 1px 4px #000;
   opacity: 1;
 }

@@ -1,14 +1,14 @@
 /* Entry screen */
 :root {
   color-scheme: dark;
-  background: #0d0e11;
-  color: #fff8eb;
+  background: #08080a;
+  color: #fff0f7;
   font:
     14px/1.45 "Inter Variable",
     sans-serif;
-  --gold: #ffab69;
+  --gold: #ff5ea8;
   --ease: cubic-bezier(0.2, 0.85, 0.25, 1);
-  --ink: #0d0e11;
+  --ink: #08080a;
   --serif: "Cormorant Garamond Variable", Georgia, serif;
   --gutter: clamp(24px, 5.55vw, 124px);
   /* Match the site's centered content limit, leaving the media full bleed. */
@@ -142,7 +142,7 @@ body:has(#landing:not([hidden])) #home {
   gap: 9px;
 }
 #home-actions button {
-  color: #fff9ed;
+  color: #fff0f7;
   font-size: 13px;
   font-weight: 500;
 }
@@ -168,7 +168,7 @@ body:has(#landing:not([hidden])) #home {
   content: "";
   height: 17px;
   width: 1px;
-  background: #fff6da38;
+  background: #ff5ea838;
   position: absolute;
   inset-inline-start: 0;
 }
@@ -213,7 +213,7 @@ body:has(#landing:not([hidden])) #home {
   z-index: -1;
   background: linear-gradient(
     0deg,
-    #0d0e11,
+    #08080a,
     rgba(6, 20, 28, 0.72) 7%,
     transparent 26%
   );
@@ -237,14 +237,14 @@ body:has(#landing:not([hidden])) #home {
 }
 .crest img {
   width: clamp(66px, 6.1vw, 113px);
-  filter: drop-shadow(0 2px 16px #fbad3244);
+  filter: drop-shadow(0 2px 16px #ff5ea844);
 }
 .crest b,
 .subtitle b {
   width: 16%;
   height: 1px;
   position: relative;
-  background: linear-gradient(to right, transparent, #ffab69a6);
+  background: linear-gradient(to right, transparent, #ff5ea8a6);
 }
 .crest b:after,
 .subtitle b:after {
@@ -258,7 +258,7 @@ body:has(#landing:not([hidden])) #home {
   background: var(--gold);
   box-shadow:
     -6px 6px 0 -1px #141417,
-    -6px 6px 0 #ed8e47;
+    -6px 6px 0 #ff5ea8;
 }
 .crest b:last-child,
 .subtitle b:last-child {
@@ -271,13 +271,13 @@ body:has(#landing:not([hidden])) #home {
   right: 21px;
   width: 6px;
   height: 6px;
-  border: 1px solid #ffab69;
+  border: 1px solid #ff5ea8;
   transform: rotate(45deg);
   background: #19191c;
 }
 h1 {
   font:
-    600 clamp(86px, 8.35vw, 140px) / 1.15 Cinzel,
+    600 clamp(48px, 5.4vw, 96px) / 1.15 Cinzel,
     serif;
   text-transform: uppercase;
   display: flex;
@@ -287,7 +287,7 @@ h1 {
 }
 h1 span {
   display: block;
-  background: linear-gradient(#fff4cf 15%, #fff8e2 40%, #f69348 97%);
+  background: linear-gradient(#fff0f7 15%, #ffd6ea 40%, #ff4d9e 97%);
   color: transparent;
   background-clip: text;
   animation: letters 0.97s var(--ease) 0.08s backwards;
@@ -310,7 +310,7 @@ h1 span:nth-child(5) {
   text-transform: uppercase;
   font-size: clamp(10px, 0.94vw, 17px);
   letter-spacing: 0.42em;
-  color: #fff2cf;
+  color: #ffd6ea;
   animation: rise 0.9s var(--ease) 0.35s backwards;
   text-shadow: 0 1px 9px #09090b;
 }
@@ -342,12 +342,12 @@ h1 span:nth-child(5) {
   );
 }
 .copy .primary {
-  background: linear-gradient(120deg, #ffdcac, #ff964d);
+  background: linear-gradient(120deg, #ff9ec9, #ff4d9e);
 }
 .copy .glass {
   background: #18181bcc;
-  border-color: #ffab699c;
-  color: #fff2dd;
+  border-color: #ff5ea89c;
+  color: #ffe0ef;
 }
 .copy button:before {
   content: "";
@@ -370,7 +370,7 @@ h1 span:nth-child(5) {
 }
 .copy button:focus-visible,
 .card:focus-visible {
-  box-shadow: inset 0 0 0 3px #ffa541;
+  box-shadow: inset 0 0 0 3px #ff5ea8;
 }
 .copy .primary:active,
 .copy .glass:active {
@@ -476,7 +476,7 @@ h2 {
     0 0 0 1px #ffcca28a,
     0 0 0 5px #ffbb822a,
     0 0 0 6px #ffbb8257;
-  background: linear-gradient(120deg, #fff6d43d, #ffe6bf0a);
+  background: linear-gradient(120deg, #ff5ea833, #ff5ea80a);
   z-index: -1;
 }
 .picture img {
@@ -1502,11 +1502,11 @@ dialog[open]::backdrop {
   }
   .hero:before {
     background: linear-gradient(
-      #0d0e116e,
+      #08080a6e,
       transparent 23%,
       transparent 34%,
-      #0d0e11bd 55%,
-      #0d0e11 81%
+      #08080abd 55%,
+      #08080a 81%
     );
   }
   .copy {

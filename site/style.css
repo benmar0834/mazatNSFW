@@ -21,12 +21,12 @@
   box-sizing: border-box;
 }
 html {
-  background: #0d0e11;
-  color: #fff8eb;
-  --gold: #ffab69;
+  background: #08080a;
+  color: #fff0f7;
+  --gold: #ff5ea8;
   --muted: #b9b9c0;
   --border: #ffffff22;
-  --base: #0d0e11;
+  --base: #08080a;
   --serif: Cormorant, Georgia, serif;
   scroll-behavior: smooth;
   scroll-padding-top: 76px;
@@ -70,7 +70,7 @@ button {
     transform 0.25s;
 }
 :focus-visible {
-  outline: 3px solid #ffab69;
+  outline: 3px solid #ff5ea8;
   outline-offset: 5px;
 }
 svg {
@@ -115,7 +115,7 @@ header {
 }
 header.solid,
 .docs header {
-  background: #0d0e11ee;
+  background: #08080aee;
   backdrop-filter: blur(16px);
   box-shadow: 0 1px var(--border);
 }
@@ -190,7 +190,7 @@ nav a.active:after {
 .btn {
   justify-content: center;
   gap: 10px;
-  border: 1px solid #fff8eb68;
+  border: 1px solid #fff0f768;
   border-radius: 9px;
   font-weight: 600;
   font-size: 15px;
@@ -210,8 +210,8 @@ nav a.active:after {
   font-size: 14px;
   padding: 0 19px;
   gap: 12px;
-  color: #fff8eb;
-  border-color: #ffab69a8;
+  color: #fff0f7;
+  border-color: #ff5ea8a8;
   background: #191a1ea1;
 }
 .small svg {
@@ -231,7 +231,7 @@ nav a.active:after {
 }
 .btn.gold:hover {
   background: #ffc193;
-  box-shadow: 0 4px 28px #ffab6933;
+  box-shadow: 0 4px 28px #ff5ea833;
 }
 #home {
   min-height: clamp(615px, 49vw, 875px);
@@ -240,7 +240,7 @@ nav a.active:after {
   display: flex;
   align-items: center;
   overflow: hidden;
-  background: #0d0e11;
+  background: #08080a;
 }
 .art,
 .art:after {
@@ -256,11 +256,11 @@ nav a.active:after {
     linear-gradient(
       90deg,
       #0c0d11fc 0%,
-      #0d0e11ea 32%,
-      #0d0e1161 50%,
+      #08080aea 32%,
+      #08080a61 50%,
       transparent 64%
     ),
-    linear-gradient(0deg, #0d0e11 0%, #0d0e1166 11%, transparent 30%);
+    linear-gradient(0deg, #08080a 0%, #08080a66 11%, transparent 30%);
 }
 .art :is(img, video) {
   position: absolute;
@@ -480,7 +480,7 @@ h2 {
 }
 .rule {
   flex: 1;
-  background: linear-gradient(90deg, #ffab6955, transparent);
+  background: linear-gradient(90deg, #ff5ea855, transparent);
 }
 .rule:after {
   right: auto;
@@ -555,7 +555,7 @@ h2 {
   display: grid;
   place-items: center;
   backdrop-filter: blur(8px);
-  background: #0d0e1142;
+  background: #08080a42;
 }
 .film b svg {
   width: 16px;
@@ -771,7 +771,7 @@ aside a:hover {
   padding-left: 16px;
   font-size: 14px;
 }
-#doc b { color: #fff8eb; }
+#doc b { color: #fff0f7; }
 #doc .guide-photo { margin: 22px 0; }
 #doc .guide-photo img { height: auto; border-radius: 16px; }
 #doc .guide-photo figcaption {
@@ -919,7 +919,7 @@ aside a:hover {
 pre {
   padding: 20px 58px 20px 18px;
   position: relative;
-  background: #0d0e11;
+  background: #08080a;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border: 1px solid var(--border);
@@ -1061,9 +1061,9 @@ code {
     background:
       linear-gradient(
         0deg,
-        #0d0e11 0%,
-        #0d0e11eb 10%,
-        #0d0e1110 54%,
+        #08080a 0%,
+        #08080aeb 10%,
+        #08080a10 54%,
         transparent 75%
       ),
       linear-gradient(90deg, #0c0d106b, transparent 68%);

@@ -61,6 +61,25 @@ const carrier = (id) =>
   /^(InnerTop|Outerwear)-(Loaded|Plate)Carrier$/.test(id) ||
   lightCarrier(id) || id === "InnerTop-SoftArmor";
 
+export function undress(p) {
+  for (const slot of Object.keys(p.wear ?? {})) clearSides(p, slot);
+  p.wear = {};
+  p.outfit = "none";
+  if (p.build !== "Chibi") p.nipples = true;
+  delete p.textureLayouts;
+  for (const key of Object.keys(p.patterns ?? {}))
+    if (key !== "hat") setPrint(p, key, null);
+  const first = ["Tio", "Rimor"].includes(p.base) ? 16 : 23;
+  for (const field of ["tints", "textures"]) {
+    if (!p[field]) continue;
+    p[field] = Object.fromEntries(
+      Object.entries(p[field]).filter(
+        ([key]) => /^\d+$/.test(key) && Number(key) < first,
+      ),
+    );
+  }
+}
+
 export function selectPiece(p, slot, id, catalog = [], { other = false, side } = {}) {
   const hair = Object.hasOwn(styles, slot),
     group = hair ? "locks" : "wear";

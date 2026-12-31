@@ -3,9 +3,9 @@
   margin-inline-start: 10px;
 }
 body:has(#landing:not([hidden])) #settings {
-  background: #19191daa;
-  border: 1px solid #ffedbe73;
-  color: #ffebbf;
+  background: #0d0b0eaa;
+  border: 1px solid #ff5ea873;
+  color: #ffd6ea;
   margin: 0;
   margin-inline-end: max(3.5vw, var(--hero-edge));
 }
@@ -98,24 +98,24 @@ h3 small {
   color: #302d2a;
 }
 :root[data-theme="light"] .hero {
-  color: #fff8eb;
+  color: #fff0f7;
 }
 :root[data-theme="light"] .hero:after {
   background: linear-gradient(0deg, #f7f5f0 1%, #f7f5f0c4 6%, transparent 19%);
 }
 :root[data-theme="light"] #landing > :is(#recent, #templates) {
-  --gold: #a24316;
+  --gold: #d62877;
   margin-top: 0;
 }
 :root[data-theme="light"] .section-heading :is(h2, button) {
-  color: #713112;
+  color: #8f144c;
 }
 :root[data-theme="light"] :is(.caption, .style, #notice) {
   color: #fff;
 }
 :root[data-theme="light"] body:has(#workspace:not([hidden])) {
   --ink: #f4f4f6;
-  --gold: #b94912;
+  --gold: #d62877;
   --muted: #565661;
   --line: #dedee3;
   color: #242428;
@@ -173,8 +173,8 @@ h3 small {
   color: #25262a;
 }
 :root[data-theme="light"] nav button[aria-pressed="true"] {
-  background: #ffe4d4;
-  color: #a23d09;
+  background: #ffd9eb;
+  color: #a81658;
 }
 :root[data-theme="light"] aside,
 :root[data-theme="light"] dialog {
@@ -192,10 +192,10 @@ h3 small {
   outline-color: #36363a;
 }
 :root[data-theme="light"] input[type="range"] {
-  background: linear-gradient(var(--range-angle, 90deg), #bf501a var(--pct), #dbdbe2 var(--pct));
+  background: linear-gradient(var(--range-angle, 90deg), #d62877 var(--pct), #dbdbe2 var(--pct));
 }
 :root[data-theme="light"] dialog {
-  --gold: #a84511;
+  --gold: #c41e6a;
   color: #25242a;
 }
 :root[data-theme="light"] dialog .primary {
@@ -487,7 +487,7 @@ h3 small {
 .studio-light .golden,
 .backgrounds [data-bg="golden"] {
   background-image:
-    radial-gradient(ellipse at 22% 48%, #ffedb6, transparent 57%),
+    radial-gradient(ellipse at 22% 48%, #ff85be, transparent 57%),
     linear-gradient(165deg, #9583a9, #f8a580 52%, #ffd09a 73%, #ad7374);
 }
 .studio-light .night,
